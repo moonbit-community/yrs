@@ -1,0 +1,92 @@
+name: publish-package
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate publication without publishing or tagging
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: publish-yrs
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'moonbit-community/yrs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      published_tag: ${{ steps.prepublish.outputs.published_tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/install-moon.sh"
+          bash "$RUNNER_TEMP/install-moon.sh"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Check package and resolve release tag
+        id: prepublish
+        run: |
+          moon version --all
+          moon update
+          moon fmt --check
+          moon check --target all --deny-warn
+          moon test --target all
+
+          module="$(sed -n 's/^name = "\(.*\)"$/\1/p' moon.mod)"
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' moon.mod)"
+          if [[ "$module" != "moonbit-community/yrs" || -z "$version" ]]; then
+            echo "Expected a versioned moonbit-community/yrs manifest" >&2
+            exit 1
+          fi
+          tag="v$version"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "Git tag $tag already exists" >&2
+            exit 1
+          fi
+          echo "published_tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Mooncakes
+        env:
+          MOONCAKES_CREDENTIALS: ${{ secrets.MOONCAKES_MOONBIT_COMMUNITY_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ -z "$MOONCAKES_CREDENTIALS" ]]; then
+            echo "MOONCAKES_MOONBIT_COMMUNITY_TOKEN is required" >&2
+            exit 1
+          fi
+          umask 077
+          credentials="$HOME/.moon/credentials.json"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$MOONCAKES_CREDENTIALS" > "$credentials"
+          if [[ "$DRY_RUN" == "false" ]]; then
+            moon publish
+          else
+            moon publish --dry-run
+          fi
+
+  tag:
+    needs: publish
+    if: ${{ inputs.dry_run == false }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED_TAG: ${{ needs.publish.outputs.published_tag }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$PUBLISHED_TAG" \
+            -f sha="$GITHUB_SHA"

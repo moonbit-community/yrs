@@ -9,11 +9,13 @@ requirements. The implementation audit and all 13 release suites pass.
 
 ## Installation
 
+Install the community package after its Mooncakes release.
+
 ```sh
-moon add bobzhang/yrs@0.1.1
+moon add moonbit-community/yrs
 ```
 
-[GitHub](https://github.com/bobzhang/yrs) · [Mooncakes](https://mooncakes.io/docs/bobzhang/yrs)
+[GitHub](https://github.com/moonbit-community/yrs) · [Mooncakes](https://mooncakes.io/docs/moonbit-community/yrs)
 
 ## Replicate concurrent edits
 

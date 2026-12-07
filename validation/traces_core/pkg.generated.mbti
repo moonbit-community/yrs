@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/yrs/validation/traces_core"
+package "moonbit-community/yrs/validation/traces_core"
 
 // Values
 pub fn evaluate(String) -> String

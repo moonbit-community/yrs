@@ -1,5 +1,5 @@
 import {
-  "bobzhang/yrs/validation/traces_core",
+  "moonbit-community/yrs/validation/traces_core",
 }
 
 pkgtype(kind: "foreign_library")

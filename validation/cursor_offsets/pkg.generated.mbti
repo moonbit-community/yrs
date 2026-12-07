@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/yrs/validation/cursor_offsets"
+package "moonbit-community/yrs/validation/cursor_offsets"
 
 // Values
 pub fn evaluate(String) -> String
