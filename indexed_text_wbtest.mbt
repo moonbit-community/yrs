@@ -130,6 +130,34 @@ test "transaction bounds describe plain local remote and undo edits" {
 }
 
 ///|
+test "transaction bounds fall back when a remote edit splits a surrogate pair" {
+  for offset_kind in [Utf16, Bytes] {
+    let doc = Doc(client_id=1UL, offset_kind~)
+    let peer = Doc(client_id=2UL, offset_kind=Utf16)
+    let text = doc.get_or_insert_text("text")
+    text.insert(0, "🌙!")
+    text.index_positions()
+    peer.apply_update_v1(doc.encode_state_as_update_v1())
+    peer.get_or_insert_text("text").insert(1, "x")
+
+    let windows = []
+    doc.observe_after_transaction("bounds", txn => {
+      windows.push(
+        txn
+        .text_change_bounds(text)
+        .map(b => (b.start, b.before_end, b.after_end)),
+      )
+    })
+    doc.apply_update_v1(
+      peer.encode_state_as_update_v1(remote=doc.state_vector()),
+    )
+
+    assert_eq(text.get_string(), "�x�!")
+    assert_eq(windows, [None])
+  }
+}
+
+///|
 test "short and long runs of tombstones preserve formatted insertion origins" {
   let a = Doc(client_id=1UL, cleanup_formatting=false)
   let b = Doc(client_id=1UL, cleanup_formatting=false)

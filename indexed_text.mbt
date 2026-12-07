@@ -478,7 +478,8 @@ pub(all) struct TextChangeBounds {
 ///|
 /// Read a text-only change after a transaction's mutations and before
 /// compaction (for example, from an after-transaction observer). Returns None
-/// if indexing is unavailable or formats/embeds require a general refresh.
+/// if indexing is unavailable or changes such as format edits, embeds, or
+/// split surrogate pairs require a general refresh.
 /// An unchanged text returns an empty window at offset zero.
 pub fn Transaction::text_change_bounds(
   self : Transaction,
@@ -486,6 +487,7 @@ pub fn Transaction::text_change_bounds(
 ) -> TextChangeBounds? {
   guard !self.closed &&
     self.document.identity == text.doc.identity &&
+    !(self.text_bounds_fallback is Some(parents) && parents.contains(text.name)) &&
     self.document.branch(text.name).read_text_index() is Some(index) else {
     return None
   }

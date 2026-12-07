@@ -19,6 +19,7 @@ pub struct Transaction {
   priv merge_ranges : Array[(UInt64, UInt32, UInt32)]
   priv sequences : Set[Parent]
   priv dirty_text_indexes : Set[Parent]
+  priv mut text_bounds_fallback : Set[Parent]?
   priv map_changes : Map[Parent, Map[String, (Id?, Out?)]]
   priv removed : Array[(UInt64, UInt32, UInt32)]
   priv mut frozen_items : Array[RawItem]?
@@ -178,6 +179,7 @@ fn Doc::begin_transaction(
     merge_ranges: [],
     sequences: Set([]),
     dirty_text_indexes: Set([]),
+    text_bounds_fallback: None,
     map_changes: {},
     removed: [],
     frozen_items: None,

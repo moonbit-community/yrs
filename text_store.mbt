@@ -378,6 +378,18 @@ fn Doc::split(self : Doc, item : Item, at : Int32) -> Item {
     self.branch(parent).content_length += prefix.offset_length(self) +
       tail.content.offset_length(self) -
       item.content.offset_length(self)
+    if self.active_transaction is Some(transaction) &&
+      item.content is Characters(original) &&
+      prefix is Characters(left) &&
+      tail.content is Characters(right) &&
+      left.utf8_length + right.utf8_length != original.utf8_length {
+      // The changed characters keep their IDs, so the added and removed
+      // ranges alone cannot describe this edit.
+      match transaction.text_bounds_fallback {
+        Some(parents) => parents.insert(parent)
+        None => transaction.text_bounds_fallback = Some(Set([parent]))
+      }
+    }
   }
   item.content = prefix
   item.right = Some(id)
