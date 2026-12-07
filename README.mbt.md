@@ -9,8 +9,6 @@ requirements. The implementation audit and all 13 release suites pass.
 
 ## Installation
 
-Install the community package after its Mooncakes release.
-
 ```sh
 moon add moonbit-community/yrs
 ```

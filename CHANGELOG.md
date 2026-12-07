@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 — 2026-12-07
+
+- Publish the community fork as `moonbit-community/yrs` on Mooncakes.
+- Track retained undo and redo history by client clock range. Garbage collection
+  can check the items it visits without scanning all undo managers and entries.
+- Add opt-in text position indexing, bounded rich-text reads, and transaction
+  change bounds. Refresh shared index summaries together for batched deletions.
+- Request a full text refresh when a remote edit splits a UTF-16 surrogate pair.
+
 ## 0.1.2 — 2026-10-17
 
 Reduce avoidable work in document integration and content storage while preserving
