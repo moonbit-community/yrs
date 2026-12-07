@@ -1,5 +1,5 @@
 import {
-  "bobzhang/yrs/validation/traces_core" @traces,
+  "moonbit-community/yrs/validation/traces_core" @traces,
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }

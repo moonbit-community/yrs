@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/yrs/validation/weak"
+package "moonbit-community/yrs/validation/weak"
 
 // Values
 pub fn evaluate(String, Bool, Bool, Bool) -> String

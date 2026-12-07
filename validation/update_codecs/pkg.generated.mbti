@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/yrs/validation/update_codecs"
+package "moonbit-community/yrs/validation/update_codecs"
 
 // Values
 pub fn evaluate(String) -> String

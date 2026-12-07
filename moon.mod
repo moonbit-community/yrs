@@ -1,4 +1,4 @@
-name = "bobzhang/yrs"
+name = "moonbit-community/yrs"
 
 version = "0.1.5"
 
@@ -8,4 +8,4 @@ readme = "README.mbt.md"
 
 description = "Yrs and Yjs compatible collaborative data structures in MoonBit (in development)"
 
-repository = "https://github.com/bobzhang/yrs"
+repository = "https://github.com/moonbit-community/yrs"
