@@ -1,5 +1,5 @@
 import {
-  "bobzhang/yrs/validation/undo_core",
+  "moonbit-community/yrs/validation/undo_core",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }

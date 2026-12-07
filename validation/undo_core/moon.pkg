@@ -1,4 +1,4 @@
 import {
-  "bobzhang/yrs",
+  "moonbit-community/yrs",
   "moonbitlang/core/json",
 }
