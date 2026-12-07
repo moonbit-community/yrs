@@ -122,6 +122,7 @@ fn Doc::collect_garbage(
         pending.push((child, true))
       }
       branch.position_hint = None
+      branch.text_index = None
       branch.head = None
       branch.content_length = 0
       branch.values.clear()
